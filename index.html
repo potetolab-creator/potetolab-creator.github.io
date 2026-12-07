@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>バイト年収の壁 計算</title>
+<meta name="description" content="時給とシフトを入れるだけで、学生バイトの月給・年収見込みと「年収の壁（119万・150万・178万など）」まであと何円・何時間かがわかる無料計算ツール。2026年の制度に対応。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--bg:light-dark(#ffffff,#0e1a18);--ink:light-dark(#122321,#e9f2ee);--mut:light-dark(#4d615d,#a7bab5);
+--line:light-dark(#d5e0dc,#2a3b38);--card:light-dark(#f4f8f6,#152522)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--g);color:#fff}
+h1{font:700 clamp(28px,4.5vw,44px)/1.15 "Inter Tight","Noto Sans JP",sans-serif;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--lime);margin:0 0 24px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+label{display:block;font-size:14px;color:var(--lime);margin-bottom:4px}
+input,select{width:100%;font:16px "Noto Sans JP",sans-serif;padding:11px 12px;min-height:46px;border-radius:10px;border:1px solid #2f6d62;background:#0b3a33;color:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.full{grid-column:1/-1}
+.hint{font-size:13px;color:#b9d6cc;margin-top:3px}
+.res{background:#fff;color:#122321;border-radius:18px;padding:22px clamp(16px,3vw,28px)}
+.res .k{font-size:14px;color:#4d615d}
+.big{font:700 clamp(40px,7vw,64px)/1 "Inter Tight",sans-serif;white-space:nowrap;margin:4px 0 10px}
+.big small{font-size:.4em;margin-left:4px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid #d5e0dc;padding-top:12px}
+.nums b{display:block;font:700 22px "Inter Tight",sans-serif;white-space:nowrap}
+.nums span{font-size:13px;color:#4d615d}
+.next{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--lime);font-weight:500}
+.next.over{background:#ffe3dd}
+h2{font:700 clamp(22px,3vw,30px)/1.2 "Inter Tight","Noto Sans JP",sans-serif;margin:0 0 14px}
+.track{position:relative;height:130px;margin:10px 0 6px}
+.rail{position:absolute;left:0;right:0;top:54px;height:10px;border-radius:5px;background:var(--line)}
+.fill{position:absolute;left:0;top:54px;height:10px;border-radius:5px;background:var(--g);transition:width .5s}
+:root[data-theme=dark] .fill{background:#4fb39f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fill{background:#4fb39f}}
+.st{position:absolute;top:38px;transform:translateX(-50%);text-align:center;font-size:12px;width:64px}
+.st i{display:block;width:16px;height:16px;margin:8px auto 0;border-radius:50%;background:var(--bg);border:3px solid var(--mut)}
+.st.hit i{border-color:var(--coral);background:var(--coral)}
+.st em{font-style:normal;display:block;font:700 13px "Inter Tight",sans-serif;margin-top:6px;white-space:nowrap}
+.st.up{top:0}.st.up em{margin:0 0 6px}.st.up i{margin:0 auto}
+.me{position:absolute;top:100px;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap;color:var(--g);transition:left .5s}
+:root[data-theme=dark] .me{color:#7fd6c2}
+.me:before{content:"";display:block;margin:0 auto 2px;width:0;height:0;border:7px solid transparent;border-bottom-color:currentColor;border-top:0}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.n{text-align:right;white-space:nowrap;font-family:"Inter Tight",sans-serif;font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.tag.over{background:var(--coral);border-color:var(--coral);color:#fff}
+.ad{border:1px dashed var(--line);color:var(--mut);font-size:13px;text-align:center;padding:26px 10px;border-radius:12px;margin:0 auto;max-width:1180px}
+.faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:700;min-height:28px}
+.faq p{margin:8px 0 0;color:var(--mut);max-width:70ch}
+footer{font-size:13px;color:var(--mut)}
+footer a{color:inherit}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}
+.nums{grid-template-columns:minmax(0,1fr)}.st{width:44px;font-size:11px}.st .lb{display:none}}
+@media(prefers-reduced-motion:reduce){.fill,.me{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band hero">
+ <div class="wrap">
+  <h1>バイトの年収、壁まであといくら？</h1>
+  <p class="lead">時給とシフトを入れるだけ。2026年（令和8年）のルールで、月給・年収の見込みと「年収の壁」までの残りがすぐわかります。</p>
+  <div class="grid">
+   <form id="f" autocomplete="off">
+    <div class="full"><label for="age">あなたの年齢（12月31日時点）</label>
+     <select id="age"><option value="s">19〜22歳（大学生・専門学生に多い）</option><option value="o">16〜18歳、または23歳以上</option></select></div>
+    <div><label for="wage">時給（円）</label><input id="wage" type="number" inputmode="numeric" min="0" step="10" value="1150"></div>
+    <div><label for="hours">1日の勤務時間</label><input id="hours" type="number" inputmode="decimal" min="0" step="0.5" value="5"></div>
+    <div><label for="days">週の出勤日数</label><input id="days" type="number" inputmode="decimal" min="0" max="7" step="0.5" value="3"></div>
+    <div><label for="night">うち深夜（22時〜5時）の時間／日</label><input id="night" type="number" inputmode="decimal" min="0" step="0.5" value="0"><div class="hint">深夜は時給の25%増しで計算</div></div>
+    <div><label for="month">今は何月？</label><select id="month"></select></div>
+    <div><label for="earned">先月までに今年もらった額（円）</label><input id="earned" type="number" inputmode="numeric" min="0" step="1000" value="0"><div class="hint">給与明細の合計。交通費は含めない</div></div>
+   </form>
+   <div class="res" aria-live="polite">
+    <div class="k">今年の年収見込み（交通費を除く）</div>
+    <div class="big" id="annual">0<small>円</small></div>
+    <div class="nums">
+     <div><b id="monthly">0円</b><span>月給の目安</span></div>
+     <div><b id="hourly">0時間</b><span>月の勤務時間</span></div>
+     <div><b id="cap">0円</b><span id="capl">月の上限</span></div>
+    </div>
+    <div class="next" id="next"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="band" style="padding-bottom:0"><div class="ad">広告スペース</div></div>
+
+<section class="band">
+ <div class="wrap">
+  <h2>あなたの年収と壁の位置</h2>
+  <div class="track" id="track"></div>
+  <table class="stack" style="margin-top:18px">
+   <thead><tr><th>金額</th><th>超えるとどうなる</th><th>誰に影響</th><th>あと</th><th>状態</th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table>
+  <p style="font-size:13px;color:var(--mut)">※ 給与収入だけの場合の目安です。住民税の基準は自治体によって約106万〜119万円と差があります。健康保険の扶養（130万・150万）は、1年の合計ではなく「これから1年の見込み収入」で判定されます。月の目安は150万円なら約12.5万円、130万円なら約10.8万円です。</p>
+ </div>
+</section>
+
+<div class="band" style="padding-top:0"><div class="ad">広告スペース</div></div>
+
+<section class="band faq" style="background:var(--card)">
+ <div class="wrap">
+  <h2>くわしい解説</h2>
+  <ul style="margin:0 0 28px;padding-left:1.2em">
+   <li><a href="articles/kabe-2026.html" style="color:inherit">103万の壁はもうない？2026年の学生バイト「年収の壁」まとめ</a></li>
+   <li><a href="articles/fuyou.html" style="color:inherit">親の扶養から外れるとどうなる？150万円・130万円の壁</a></li>
+   <li><a href="articles/shift.html" style="color:inherit">年収の壁を超えないシフトの組み方｜月いくら・週何時間まで？</a></li>
+  </ul>
+  <h2>よくある質問</h2>
+  <details><summary>103万円の壁はもうないの？</summary><p>2025年からの税制改正で、学生本人の所得税がかかり始めるのは2026年分で178万円になりました。親の扶養控除も、19〜22歳の子なら年収159万円までは満額（63万円）受けられます。103万円を気にしてシフトを減らす必要はなくなっています。</p></details>
+  <details><summary>いちばん気をつける壁はどれ？</summary><p>多くの学生にとっては健康保険の扶養の壁です。19〜22歳なら150万円、それ以外は130万円。超えると親の健康保険から外れ、自分で国民健康保険などに入る必要があり、年間で十数万円の負担になることがあります。</p></details>
+  <details><summary>交通費は年収に入る？</summary><p>税金の計算では、通勤手当（月15万円まで）は入りません。ただし健康保険の扶養の判定では交通費も収入に含まれるので、交通費が多い人は少し余裕をもってください。</p></details>
+  <details><summary>住民税の壁が自治体で違うのはなぜ？</summary><p>住民税がかからない基準額は、住んでいる地域の区分（級地）で変わります。大阪市などは119万円、もっと低い地域もあります。正確な金額はお住まいの市区町村のサイトで確認してください。</p></details>
+  <details><summary>バイトを掛け持ちしている場合は？</summary><p>すべてのバイト先の金額を合計して判定されます。「先月までにもらった額」には全部のバイト先の合計を入れてください。</p></details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p>このツールの計算は目安です。実際の税額や扶養の判定は、勤務先・親の勤務先の健康保険・税務署・市区町村にご確認ください。入力した内容はこの端末の中だけで計算され、どこにも送信されません。</p>
+  <p>参考：<a href="https://www.kantei.go.jp/jp/headline/nennsyuunokabe/">首相官邸「年収の壁」</a> ／ <a href="https://taxlabor.com/nenshu-kabe-2025-2026-kanzen-guide/">年収の壁一覧（2026年）</a> ／ <a href="https://min-taxes.com/column/gakusei-baito-fuyo/">学生バイトと親の扶養（令和8年分）</a></p>
+  <p>ルール更新：2026年12月</p>
+ </div>
+</footer>
+
+<script>
+{
+// 毎年ここだけ更新すればOK
+const RULES={year:2026,walls:[
+ {a:1190000,t:'住民税がかかり始める',w:'あなた',ages:'so',note:'自治体により約106万〜119万円'},
+ {a:1300000,t:'親の健康保険の扶養から外れる',w:'あなた（保険料の負担）',ages:'o'},
+ {a:1360000,t:'親の扶養控除（38万円）がなくなる',w:'親の税金',ages:'o'},
+ {a:1500000,t:'親の健康保険の扶養から外れる',w:'あなた（保険料の負担）',ages:'s'},
+ {a:1590000,t:'親の控除（63万円）が減り始める',w:'親の税金',ages:'s'},
+ {a:1780000,t:'あなたに所得税がかかり始める',w:'あなた',ages:'so'},
+ {a:1970000,t:'親の控除がゼロになる',w:'親の税金',ages:'s'}
+]};
+const $=id=>document.getElementById(id);
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const man=n=>(Math.round(n/1000)/10).toLocaleString('ja-JP')+'万';
+const ids=['age','wage','hours','days','night','month','earned'];
+const ms=$('month');ms.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');
+ms.value=String(new Date().getMonth()+1);
+let saved=false;
+try{const s=JSON.parse(localStorage.getItem('kabe')||'{}');for(const k of ids)if(s[k]!=null&&k!=='month'){$(k).value=s[k];saved=true}}catch(e){}
+if(!saved){const w=1150,pm=w*5*3*52/12;$('earned').value=Math.round(pm*(parseInt(ms.value,10)-1)/1000)*1000}
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+function calc(){
+ const age=$('age').value,wage=num('wage'),h=num('hours'),d=Math.min(7,num('days')),nt=Math.min(h,num('night'));
+ const m=parseInt(ms.value,10),earned=num('earned');
+ const perDay=wage*(h-nt)+wage*1.25*nt;
+ const monthly=perDay*d*52/12, mHours=h*d*52/12;
+ const left=13-m; // 今月を含む残りの月数
+ const annual=earned+monthly*left;
+ const walls=RULES.walls.filter(w=>w.ages.includes(age));
+ $('annual').innerHTML=Math.round(annual).toLocaleString('ja-JP')+'<small>円</small>';
+ $('monthly').textContent=yen(monthly);
+ $('hourly').textContent=(Math.round(mHours*10)/10)+'時間';
+ const key=walls.find(w=>w.w.startsWith('あなた（保険料'));
+ const capV=(key.a-earned)/left;
+ $('cap').textContent=capV>0?yen(capV):'0円';
+ $('capl').textContent=man(key.a)+'円の壁を超えない月の上限';
+ const nx=walls.find(w=>annual<=w.a);const nb=$('next');
+ const passed=walls.filter(w=>annual>w.a);
+ if(nx){const r=nx.a-annual,hrs=wage>0?r/wage:0;
+  nb.className='next';nb.textContent=`次の壁は${man(nx.a)}円（${nx.t}）。あと${yen(r)}、時給換算で約${Math.floor(hrs)}時間働けます。`;}
+ else{nb.className='next over';nb.textContent='すべての壁を超える見込みです。親や勤務先と相談しておきましょう。'}
+ if(passed.some(w=>w.w.startsWith('あなた（保険料'))){nb.className='next over';nb.textContent='健康保険の扶養の壁（'+man(key.a)+'円）を超える見込みです。'+(nx?`次は${man(nx.a)}円の壁まであと${yen(nx.a-annual)}。`:'')}
+ const max=Math.max(2100000,annual*1.08);
+ const pct=v=>Math.min(100,v/max*100);
+ $('track').innerHTML='<div class="rail"></div><div class="fill" style="width:'+pct(annual)+'%"></div>'+
+  walls.map((w,i)=>`<div class="st${annual>w.a?' hit':''}${i%2?' up':''}" style="left:${pct(w.a)}%">${i%2?`<em>${man(w.a)}</em><i></i>`:`<i></i><em>${man(w.a)}</em>`}</div>`).join('')+
+  `<div class="me" style="left:${Math.max(4,Math.min(96,pct(annual)))}%">あなた ${man(annual)}</div>`;
+ $('rows').innerHTML=walls.map(w=>{const r=w.a-annual,o=r<0;
+  return `<tr><td class="n">${yen(w.a)}</td><td>${w.t}${w.note?`<br><span style="font-size:13px;color:var(--mut)">${w.note}</span>`:''}</td><td>${w.w}</td><td class="n">${o?'—':yen(r)}</td><td><span class="tag${o?' over':''}">${o?'超える見込み':'セーフ'}</span></td></tr>`}).join('');
+ try{const s={};for(const k of ids)s[k]=$(k).value;localStorage.setItem('kabe',JSON.stringify(s))}catch(e){}
+}
+$('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());
+calc();
+}
+</script>
+</body>
+</html>
